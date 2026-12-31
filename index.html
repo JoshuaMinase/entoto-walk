@@ -186,7 +186,7 @@ function rel(p){const s=cur(),w=world(R,s),q=find(R,p.w,s),g=gap(w,p.w);
 function show(){if(W.duskR!==R){W.duskR=R;setTimeout(()=>W.duskNow?.())}
  const s=cur(),p=Math.round(s/R.L*100),M=R.marks,n=near();
  const u=upTo(s,R.L),end=s>=R.L-.01,tb=R.legs.findIndex((l,i)=>{const x=R.legs[i+1];return x&&x.e===l.e&&x.g!==l.g&&x.o>s+.02}),tm=tb<0?null:R.marks.find(m=>Math.abs(m.s-R.legs[tb+1].o)<.05),to=(tm?tm.n+" and back":GATE[st.b][0]);W.turnAt=tm?tm.n:null;W.endAt=()=>(tm?tm.s:R.L)-cur();
- $("main").textContent=end?"You made it":time(R.L-s,u)+" walk";$("at").textContent=end?"You're at "+name(GATE[st.b][0]):(s<.03?(x=>x[0].toUpperCase()+x.slice(1))(between(s).replace(/^(at|near) (the )?/,"")):(st.live?"About ":"Now ")+between(s))+" to "+(/^[A-Z]/.test(to)?to:"the "+to);
+ $("main").textContent=end?"You made it":time(R.L-s,u)+" walk";$("at").textContent=end?"You're at "+name(GATE[st.b][0]):(s<.03?(x=>x[0].toUpperCase()+x.slice(1))(between(s).replace(/^(at|near) (the )?/,""))+" to ":"To ")+(/^[A-Z]/.test(to)?to:"the "+to);
  $("fkm").textContent=km(R.L-s);$("fup").textContent=Math.round(u)+" m up";$("fby").textContent=by(R.L-s,u);$("line").hidden=p<1;$("pct").textContent=end?"Done":100-p+"% left";$("fill").style.width=p+"%";
  {const id=st.b==="go"?W.goal?.id:tm?({"West end":"sul","Maya View":"scope"})[tm.n]||PL.find(q=>q.n===tm.n)?.id:({maya:"scope",west:"sul"})[st.b]||st.b,q=$("pic"),src=id&&PL.some(q=>q.id===id)?"cuts/"+id+".webp":"";if(q.dataset.s!==src){q.dataset.s=src;q.hidden=!src;if(src)q.src=src}}
  W.goal=st.b==="go"?PL.concat(WC).find(p=>p.n===GATE.go[0]):null;
