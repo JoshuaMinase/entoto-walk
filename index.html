@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Entoto Park walk</title>
+<meta name="claude:search" content="Realistic interactive 3D model of Entoto Park, Addis Ababa, at true scale, that shows how much of a walk is left. Walk at eye level with a joystick through a eucalyptus forest, fly along the road, tap churches, cafés and gates for details, change the time of day, and compare the shortest way to each gate in minutes. Photo-made textures, real sun and shadows, yellow route. Also: trail tracker, park map, walking simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="fonts/fonts.css"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#123c4c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Entoto walk"><meta name="description" content="Live 3D walking map of Entoto Park with GPS, compass and the shortest way out.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1e27);--ink:light-dark(#10303d,#eef5f3);--soft:light-dark(#4b6570,#a9c0c4);--line:light-dark(#d5dedb,#23424d);--field:light-dark(#fff,#12303c);--petrol:#123c4c;--yellow:#ffd62e;--red:#d9321f;--clay:light-dark(#a9532c,#eba37c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;margin:0;line-height:1.05}
+header{background:var(--petrol);color:#fff;padding:12px 16px 12px}
+h1{font-size:20px;font-weight:600}
+#at{margin:0;font-size:16px}
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-weight:700}
+#pct{font-size:clamp(56px,16vw,96px);line-height:1;font-variant-numeric:tabular-nums}
+#togo{font:500 17px/1.3 Barlow,sans-serif}
+.bar{display:flex;height:12px;margin-top:4px;border-radius:6px;overflow:hidden;background:var(--yellow)}
+.bar i{background:#fff;border-right:4px solid var(--red)}
+.ends{display:flex;justify-content:space-between;font-size:15px;margin-top:4px}
+button,select{font:600 16px/1.25 Barlow,sans-serif;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);padding:8px 14px;cursor:pointer}
+select{width:100%}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#scene{position:relative;background:#a9d3d6;height:min(64svh,620px);min-height:380px;overflow:hidden;color:#10303d;-webkit-user-select:none;user-select:none}
+#scene canvas{display:block;touch-action:none;cursor:grab}
+#scene button{border:0;background:#fff;color:#10303d;box-shadow:0 1px 4px #0003}
+#scene.full{position:fixed;inset:0;height:100%;z-index:9}
+#msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;margin:0}
+#tags button{min-height:0;position:absolute;left:0;top:0;border-radius:6px;padding:2px 7px;font:600 13px/1.4 Barlow,sans-serif;white-space:nowrap;visibility:hidden}
+#tags button.done{background:#d3ddd6}
+#tags button.you{background:var(--red);color:#fff;font-size:15px;pointer-events:none}
+#tags button.on{background:var(--petrol);color:#fff}
+#views{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:6px}
+#views button{flex:1;padding:6px 4px;font-size:15px}
+#scene #views button[aria-pressed=true],#scene #tour.on{background:var(--petrol);color:#fff}
+#grow{position:absolute;right:12px;top:12px}
+#north{position:absolute;left:12px;top:12px;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0003}
+#hud{position:absolute;left:64px;top:12px;height:44px;display:none;align-items:center;padding:0 14px;border-radius:8px;background:var(--petrol);color:#fff;font-weight:600}
+.full #hud{display:flex}
+#gpsb{width:100%;margin-top:8px;background:var(--red);border-color:var(--red);color:#fff;font-size:18px}#gpsb[aria-pressed=true]{background:none;border-color:#4d7484;font-size:16px}#gs{margin:8px 0 0;font-size:15px}
+#nav{position:absolute;left:10px;right:10px;top:64px;max-width:520px;margin:auto;background:var(--petrol);color:#fff;border-radius:14px;padding:12px;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 12px;align-items:center;box-shadow:0 3px 14px #0006}
+#nav b{font:700 27px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;display:block}#nav p{margin:3px 0 0;font-size:15px;line-height:1.3}#narr{width:52px;height:52px;border-radius:50%;background:var(--yellow);display:grid;place-items:center}#narr svg{width:34px;height:34px;transition:transform .18s linear}#narr path{fill:#10303d}#narr[data-i=wait]{animation:wt 1.6s ease-in-out infinite}#narr[data-i=end]{background:#fff}@keyframes wt{50%{opacity:.4}}@media(prefers-reduced-motion:reduce){#narr{animation:none!important}#narr svg{transition:none}}
+#scene #vox{font-size:13px;min-height:44px;padding:4px 10px;background:#ffffff1f;color:#fff;box-shadow:none}#nav #nsay{grid-column:1/-1;border-top:1px solid #ffffff40;padding-top:8px;margin-top:6px;font-weight:600}
+.gps #where,.gps #here,.gps #pinme,.gps #undo{display:none!important}.gps #nav:not([hidden])~#roam{display:none}
+#stick{position:absolute;left:14px;bottom:70px;width:136px;height:136px;border-radius:50%;background:#0f3442b3;border:2px solid #ffffffcc;touch-action:none;cursor:grab;-webkit-touch-callout:none}
+#stick svg{position:absolute;inset:0;pointer-events:none}#stick path{fill:#fff;opacity:.75}#stick path.on{opacity:1;fill:var(--yellow)}
+#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0007;pointer-events:none}
+#scene #run{position:absolute;right:14px;bottom:70px;min-width:76px;min-height:56px;border-radius:28px}#scene #run[aria-pressed=true]{background:var(--yellow)}
+#roam{position:absolute;left:12px;right:12px;top:64px;margin:auto;width:max-content;max-width:calc(100% - 24px);background:var(--petrol);color:#fff;border-radius:10px;padding:8px 12px;text-align:center;font-weight:500;line-height:1.35}
+#roam p{margin:0}#roam div{display:flex;gap:8px;margin-top:8px;justify-content:center}#scene #roam button{font-size:15px;padding:6px 12px}#scene #pinme{background:var(--red);color:#fff}
+#trip{position:absolute;left:12px;right:12px;bottom:66px;margin:auto;width:max-content;max-width:calc(100% - 24px);background:var(--petrol);color:#fff;border-radius:8px;padding:6px 12px;font-weight:500;text-align:center}
+#card{position:absolute;left:12px;right:12px;bottom:12px;max-width:440px;background:#fff;color:#10303d;border-radius:12px;padding:14px 16px;box-shadow:0 4px 18px #0005}
+#card h3{font-size:26px;font-weight:700;padding-right:44px}#card p{margin:4px 0 0;line-height:1.4}#card #cd{font-weight:600;color:#a03c17}
+#card div{display:flex;gap:8px;margin-top:12px}#card div button{flex:1;padding:8px 6px;box-shadow:inset 0 0 0 1.5px #b9c8c6}
+#scene #here{background:var(--red);color:#fff;box-shadow:none}#scene #shut{position:absolute;right:6px;top:6px;width:44px;padding:0;font-size:24px;box-shadow:none;background:none}
+.tools{background:var(--petrol);color:#fff;padding:12px 16px 16px}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.scroll button{flex:none;background:#1f5164;color:#fff;border-color:#1f5164}.scroll [aria-pressed=true]{background:#fff;color:#10303d;border-color:#fff}
+#found{margin:6px 0 8px;min-height:24px}
+.sun{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.sun label{margin:0}.sun output{font-weight:600;font-variant-numeric:tabular-nums}
+main{padding:22px 16px 40px;display:grid;gap:28px}
+h2{font-size:27px;font-weight:700;margin-bottom:10px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.step button{text-align:left}.step small,.dir small{display:block;font-weight:500;font-size:14px;color:var(--soft)}
+#next{background:var(--red);border-color:var(--red);color:#fff}#next small{color:#fff}
+.step button:disabled{opacity:.45;cursor:default}
+#live{width:100%;margin-top:10px;text-align:left}#live[aria-pressed=true]{background:var(--petrol);color:#fff;border-color:var(--petrol)}#live small{display:block;font-weight:500;font-size:14px;opacity:.85}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:var(--tr)}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:var(--tr)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:var(--th);border:4px solid #fff;box-shadow:0 1px 4px #0006}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--th);border:4px solid #fff}
+#pos{--th:var(--red);--tr:linear-gradient(90deg,var(--clay) var(--p),var(--line) var(--p))}
+#clock{--th:#ffb21a;--tr:linear-gradient(90deg,#33506f,#f0a368 12%,#a7dbe6 25%,#d9f1ee 50%,#a7dbe6 75%,#f0a368 90%,#33506f)}
+label{display:block;font-weight:600;margin-bottom:4px}
+.pick{display:grid;gap:14px}
+.dir{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.dir button{text-align:left}.dir button[aria-pressed=true]{background:var(--petrol);color:#fff;border-color:light-dark(var(--petrol),#fff)}.dir [aria-pressed=true] small{color:#d4e4e4}
+#note{margin:0;color:var(--clay);font-weight:600}#note:empty{display:none}
+ol{list-style:none;margin:0;padding:0}
+ol button{width:100%;display:flex;justify-content:space-between;gap:12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:10px 0;text-align:left;font-weight:500}
+ol b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+#quick{width:100%;margin-top:10px;background:var(--yellow);border-color:var(--yellow);color:#10303d;text-align:left;font-size:18px}#quick small{display:block;font-weight:500;font-size:14px}#quick:disabled{background:none;color:#fff;border-color:#4d7484;cursor:default}
+#ways button,.now{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0 16px;border-bottom:0}#ways small{display:block;font-size:14px;color:var(--soft)}#ways b{flex:none;font:700 26px/1 "Barlow Condensed",sans-serif}#ways i{position:absolute;left:0;bottom:6px;height:6px;border-radius:3px;background:var(--line)}#ways [aria-pressed=true] i{background:var(--red)}#ways li:first-child i{min-width:6px}.now i{background:var(--clay)!important}
+.pace{display:flex;gap:8px;align-items:center;margin-top:8px}.pace span{flex:1}#undo{width:100%;margin-top:10px}
+#turns li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.back{font-size:18px;margin:0}.back b{font:700 34px/1 "Barlow Condensed",sans-serif;display:block}
+.fine{color:var(--soft);font-size:14px;margin:0;max-width:65ch}
+@media(min-width:900px){body{display:grid;grid-template-columns:400px minmax(0,1fr);grid-template-rows:auto auto 1fr}#scene{grid-column:2;grid-row:1/4;position:sticky;top:0;height:100svh;max-height:none}header{padding:20px 24px 14px}.tools{padding:4px 24px 18px}.scroll{flex-wrap:wrap}main{padding:24px}#views{right:auto;width:560px}}
+</style></head><body>
+<header>
+<h1>Entoto Park walk</h1>
+<p id="at">You're at the Main entrance</p>
+<div class="big"><span id="pct">100%</span><span id="togo">left to walk</span></div>
+<div class="bar" aria-hidden="true"><i id="fill" style="width:0%"></i></div>
+<div class="ends"><span id="done"></span><span id="left"></span></div>
+<button id="quick" type="button" hidden></button>
+<button id="gpsb" type="button" aria-pressed="false">Start live GPS</button><p id="gs" role="status" hidden></p>
+</header>
+<section id="scene" aria-label="3D model of the park">
+<p id="msg">Loading the 3D park. The numbers already work.</p>
+<div id="tags"></div>
+<svg id="north" viewBox="-22 -22 44 44" role="img" aria-label="North"><g id="needle"><path d="M0-17 6 2 0-2-6 2Z" fill="#d9321f"/><text y="15" text-anchor="middle" font-size="13" font-weight="600" fill="#10303d">N</text></g></svg>
+<div id="hud"></div><button id="grow" type="button">Full screen</button>
+<p id="trip" role="status" hidden></p>
+<div id="roam" hidden><p id="rt"></p><div id="rb" hidden><button id="pinme" type="button">I'm here now</button><button id="topin" type="button">Back to my pin</button></div></div>
+<div id="nav" hidden><span id="narr" data-i="go"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 39 42 24 33 9 42Z"/></svg></span><div><b id="nbig"></b><p id="nsub"></p></div><button id="vox" type="button"></button><p id="nsay" role="status" aria-live="assertive" hidden></p></div>
+<div id="stick" role="group" aria-label="Walk around. On a keyboard, use the arrow keys." hidden><svg viewBox="0 0 136 136" aria-hidden="true"><path id="au" d="M68 9 80 25H56Z"/><path id="ad" d="M68 127 56 111H80Z"/><path id="al" d="M9 68 25 56V80Z"/><path id="ar" d="M127 68 111 80V56Z"/></svg><i id="knob"></i></div>
+<button id="run" type="button" aria-pressed="false" hidden>Run</button>
+<div id="views"><button id="all" type="button" aria-pressed="true">Whole park</button><button id="near" type="button" aria-pressed="false">Follow me</button><button id="eye" type="button" aria-pressed="false">Eye level</button><button id="tour" type="button">Preview walk</button></div>
+<div id="card" role="dialog" aria-labelledby="cn" hidden><h3 id="cn"></h3><button id="shut" type="button" aria-label="Close">×</button><p id="cf"></p><p id="cd"></p><div><button id="here" type="button">I'm here now</button><button id="spin" type="button">Look around it</button></div></div>
+</section>
+<section class="tools" aria-label="Map tools">
+<div class="scroll" id="kinds" role="group" aria-label="Show on the map"></div>
+<p id="found" role="status"></p>
+<div class="sun"><label for="clock">Sunlight at</label><input id="clock" type="range" min="330" max="1230" step="5"><output id="hm" for="clock"></output></div>
+</section>
+<main>
+<section id="where"><h2>Where are you now?</h2>
+<div class="step"><button id="prev" type="button"></button><button id="next" type="button"></button></div>
+<button id="live" type="button" aria-pressed="false"></button>
+<input id="pos" type="range" min="0" max="1000" aria-label="Your position along the walk">
+</section>
+<section><h2>Quickest way to finish</h2>
+<p class="fine" id="whence"></p>
+<ol id="ways"></ol>
+<div class="pace"><span>Your pace <b id="pace"></b></span><button id="slow" type="button">Slower</button><button id="fast" type="button">Faster</button></div>
+<button id="undo" type="button" hidden>Go back to my last route</button></section>
+<section><h2>Directions</h2><ol id="turns"></ol></section>
+<section class="pick"><h2 style="margin:0">Change your walk</h2>
+<div><label for="from">Started at</label><select id="from"></select></div>
+<div><label for="to">Finishing at</label><select id="to"></select></div>
+<div><label id="dl">Which way round</label><div class="dir" role="group" aria-labelledby="dl"><button id="d1" type="button"></button><button id="d2" type="button"></button></div></div>
+<p id="note" role="status"></p></section>
+<section><h2>Still ahead</h2><ol id="ahead"></ol></section>
+<p class="fine">Your location is used only on this phone. It is never sent or stored anywhere else. GPS positions are matched to the nearest park road, so the marker can be a few tens of metres out, and directions are a guide: follow the park's own signs first.</p>
+<p class="fine">Roads, buildings and distances come from the park's own sign map, scaled to the Google Maps positions of eight places on it. Distances are estimates, and small bends will add a little. Walking times use the pace shown above and don't count hills. Place details and ratings are from that sign and Google Maps. Bark, leaf colours, red earth, asphalt and the yellow road line are made from photos taken in the park. Sun and shadows follow the real sun over Entoto today. No height data was available, so the hills are an estimate: only the fall from the church ridge towards the city is known. Apart from Bilo's and the Exit tower, which follow photos, buildings are artist's impressions.</p>
+</main>
+<script>
+const DATA={"E":{"N":[[1.638,0.546],[1.631,0.559],[1.625,0.571],[1.617,0.584],[1.608,0.594],[1.597,0.601],[1.584,0.606],[1.57,0.61],[1.555,0.614],[1.542,0.619],[1.53,0.626],[1.521,0.635],[1.512,0.645],[1.505,0.656],[1.498,0.667],[1.491,0.678],[1.484,0.691],[1.478,0.705],[1.472,0.718],[1.463,0.729],[1.453,0.737],[1.442,0.744],[1.429,0.75],[1.416,0.754],[1.404,0.754],[1.394,0.752],[1.383,0.747],[1.373,0.739],[1.363,0.731],[1.352,0.722],[1.343,0.714],[1.334,0.704],[1.326,0.694],[1.317,0.683],[1.307,0.672],[1.298,0.663],[1.289,0.656],[1.277,0.649],[1.265,0.644],[1.253,0.639],[1.241,0.636],[1.228,0.633],[1.214,0.631],[1.201,0.629],[1.187,0.627],[1.172,0.627],[1.158,0.628],[1.144,0.63],[1.132,0.634],[1.121,0.64],[1.109,0.647],[1.098,0.655],[1.086,0.663],[1.075,0.671],[1.063,0.678],[1.051,0.683],[1.039,0.687],[1.028,0.69],[1.016,0.693],[1.004,0.695],[0.992,0.697],[0.98,0.699],[0.967,0.7],[0.954,0.7],[0.94,0.698],[0.926,0.696],[0.912,0.693],[0.898,0.692],[0.886,0.692],[0.875,0.694],[0.862,0.702],[0.852,0.713],[0.842,0.725],[0.831,0.736],[0.82,0.744],[0.807,0.753],[0.794,0.76],[0.781,0.764],[0.769,0.765],[0.757,0.764],[0.744,0.762],[0.731,0.758],[0.719,0.754],[0.707,0.748],[0.696,0.743],[0.686,0.736],[0.676,0.728],[0.666,0.72],[0.657,0.711],[0.648,0.702],[0.639,0.692],[0.631,0.683],[0.624,0.672],[0.618,0.661],[0.612,0.649],[0.606,0.637],[0.599,0.626],[0.592,0.615],[0.585,0.604],[0.576,0.596],[0.566,0.588],[0.555,0.581],[0.544,0.574],[0.531,0.569],[0.519,0.564],[0.507,0.559],[0.494,0.554],[0.482,0.55],[0.469,0.545],[0.457,0.542],[0.444,0.539],[0.43,0.536],[0.417,0.532],[0.405,0.529],[0.393,0.525],[0.381,0.52],[0.37,0.513],[0.36,0.507],[0.35,0.499],[0.341,0.491],[0.331,0.483],[0.321,0.474],[0.311,0.465],[0.302,0.457],[0.293,0.449],[0.285,0.44],[0.276,0.431],[0.266,0.422],[0.257,0.412],[0.248,0.402],[0.238,0.393],[0.229,0.384],[0.22,0.375],[0.21,0.367],[0.201,0.36],[0.19,0.352],[0.179,0.344],[0.169,0.337],[0.158,0.331],[0.147,0.325],[0.136,0.319],[0.124,0.313],[0.112,0.307],[0.101,0.302],[0.089,0.296],[0.076,0.29],[0.064,0.284],[0.051,0.279],[0.038,0.274],[0.025,0.27],[0.012,0.267],[0.001,0.265],[-0.011,0.266],[-0.023,0.268],[-0.036,0.274],[-0.047,0.281],[-0.058,0.289],[-0.07,0.297],[-0.081,0.305],[-0.093,0.312],[-0.104,0.318],[-0.116,0.324],[-0.127,0.33],[-0.139,0.335],[-0.151,0.34],[-0.163,0.345],[-0.176,0.349],[-0.187,0.352],[-0.199,0.354],[-0.211,0.356],[-0.223,0.357],[-0.236,0.358],[-0.249,0.359],[-0.261,0.36],[-0.274,0.361],[-0.286,0.362],[-0.298,0.363],[-0.312,0.363],[-0.327,0.363],[-0.342,0.362],[-0.357,0.361],[-0.371,0.36],[-0.384,0.361],[-0.395,0.364],[-0.404,0.369],[-0.412,0.378],[-0.417,0.389],[-0.42,0.402],[-0.422,0.416],[-0.424,0.43],[-0.426,0.443],[-0.428,0.458],[-0.428,0.473],[-0.429,0.488],[-0.431,0.502],[-0.437,0.514],[-0.445,0.524],[-0.457,0.535],[-0.47,0.545],[-0.484,0.553],[-0.498,0.56],[-0.51,0.563],[-0.519,0.563],[-0.525,0.556],[-0.528,0.544],[-0.53,0.528],[-0.531,0.511],[-0.533,0.495],[-0.538,0.482],[-0.546,0.469],[-0.555,0.458],[-0.566,0.448],[-0.578,0.441],[-0.589,0.437],[-0.601,0.435],[-0.614,0.434],[-0.628,0.434],[-0.642,0.434],[-0.657,0.434],[-0.671,0.433],[-0.683,0.432],[-0.696,0.431],[-0.708,0.431],[-0.721,0.431],[-0.734,0.43],[-0.747,0.429],[-0.76,0.427],[-0.772,0.425],[-0.783,0.422],[-0.796,0.417],[-0.807,0.41],[-0.819,0.403],[-0.83,0.395],[-0.84,0.387],[-0.852,0.38],[-0.863,0.374],[-0.875,0.368],[-0.887,0.363],[-0.9,0.358],[-0.912,0.353],[-0.925,0.349],[-0.937,0.346],[-0.95,0.343],[-0.962,0.342],[-0.975,0.342],[-0.988,0.342],[-1.0,0.343],[-1.013,0.344],[-1.026,0.345]],"A":[[-1.026,0.345],[-1.023,0.332],[-1.021,0.318],[-1.018,0.305],[-1.016,0.29],[-1.015,0.279],[-1.015,0.267],[-1.015,0.254],[-1.015,0.242],[-1.014,0.229],[-1.013,0.217],[-1.009,0.206],[-1.004,0.196],[-0.997,0.185],[-0.989,0.175],[-0.98,0.166],[-0.971,0.158],[-0.962,0.151],[-0.949,0.146],[-0.935,0.144],[-0.921,0.142],[-0.908,0.139],[-0.899,0.132],[-0.895,0.124],[-0.893,0.114],[-0.892,0.103],[-0.892,0.09],[-0.894,0.077],[-0.895,0.063],[-0.898,0.049],[-0.9,0.036],[-0.903,0.024],[-0.906,0.011],[-0.911,-0.002],[-0.917,-0.015],[-0.923,-0.029],[-0.93,-0.042],[-0.935,-0.054],[-0.939,-0.066],[-0.941,-0.076],[-0.94,-0.085],[-0.934,-0.097],[-0.923,-0.107],[-0.909,-0.115],[-0.895,-0.122],[-0.883,-0.125],[-0.87,-0.127],[-0.857,-0.127],[-0.842,-0.127],[-0.828,-0.128],[-0.814,-0.129],[-0.802,-0.132],[-0.789,-0.137],[-0.776,-0.143],[-0.764,-0.149],[-0.752,-0.157],[-0.741,-0.166],[-0.731,-0.176],[-0.725,-0.184],[-0.719,-0.194],[-0.714,-0.205],[-0.709,-0.217],[-0.705,-0.229],[-0.701,-0.241],[-0.696,-0.253],[-0.691,-0.265],[-0.686,-0.276],[-0.679,-0.287],[-0.673,-0.298],[-0.666,-0.309],[-0.659,-0.32],[-0.652,-0.331],[-0.644,-0.342],[-0.637,-0.352],[-0.629,-0.362],[-0.622,-0.372],[-0.614,-0.382],[-0.606,-0.392],[-0.598,-0.402],[-0.59,-0.411],[-0.581,-0.42],[-0.573,-0.428],[-0.564,-0.436],[-0.555,-0.443],[-0.544,-0.45],[-0.533,-0.458],[-0.521,-0.464],[-0.509,-0.469],[-0.497,-0.473],[-0.486,-0.474],[-0.474,-0.472],[-0.462,-0.469],[-0.45,-0.464],[-0.438,-0.457],[-0.427,-0.449],[-0.418,-0.44],[-0.41,-0.432],[-0.404,-0.422],[-0.397,-0.411],[-0.392,-0.4],[-0.387,-0.388],[-0.383,-0.376],[-0.379,-0.363],[-0.377,-0.351],[-0.375,-0.338],[-0.374,-0.325],[-0.374,-0.312],[-0.375,-0.299],[-0.376,-0.285],[-0.378,-0.272],[-0.379,-0.258],[-0.381,-0.245],[-0.383,-0.231],[-0.387,-0.216],[-0.391,-0.2],[-0.395,-0.184],[-0.398,-0.17],[-0.401,-0.158],[-0.401,-0.15],[-0.4,-0.146],[-0.396,-0.148],[-0.389,-0.155],[-0.38,-0.165],[-0.371,-0.178],[-0.361,-0.191],[-0.352,-0.202],[-0.345,-0.211],[-0.337,-0.22],[-0.329,-0.229],[-0.321,-0.238],[-0.313,-0.248],[-0.305,-0.258],[-0.297,-0.268],[-0.288,-0.278],[-0.28,-0.287],[-0.272,-0.297]],"B":[[-0.272,-0.297],[-0.258,-0.301],[-0.245,-0.304],[-0.231,-0.308],[-0.218,-0.311],[-0.203,-0.314],[-0.191,-0.314],[-0.178,-0.313],[-0.165,-0.312],[-0.152,-0.311],[-0.139,-0.31],[-0.127,-0.31],[-0.116,-0.313],[-0.104,-0.32],[-0.093,-0.329],[-0.083,-0.34],[-0.073,-0.35],[-0.061,-0.357],[-0.049,-0.361],[-0.037,-0.362],[-0.023,-0.363],[-0.01,-0.363],[0.004,-0.363],[0.017,-0.363],[0.029,-0.364],[0.042,-0.366],[0.054,-0.368],[0.066,-0.37],[0.078,-0.371],[0.09,-0.371],[0.102,-0.369],[0.114,-0.366],[0.125,-0.361],[0.136,-0.355],[0.147,-0.348],[0.158,-0.341],[0.169,-0.334],[0.18,-0.327],[0.19,-0.32],[0.201,-0.312],[0.211,-0.305],[0.221,-0.297],[0.231,-0.289],[0.242,-0.281],[0.252,-0.274],[0.262,-0.268],[0.274,-0.261],[0.285,-0.256],[0.297,-0.251],[0.308,-0.246],[0.32,-0.241],[0.331,-0.236],[0.342,-0.229],[0.352,-0.222],[0.361,-0.215],[0.371,-0.206],[0.38,-0.197],[0.39,-0.189],[0.399,-0.18],[0.409,-0.172],[0.42,-0.165],[0.43,-0.158],[0.441,-0.153],[0.452,-0.147],[0.464,-0.142],[0.475,-0.137],[0.487,-0.132],[0.498,-0.127],[0.51,-0.122],[0.521,-0.117],[0.533,-0.112],[0.544,-0.107],[0.556,-0.102],[0.568,-0.097],[0.579,-0.092],[0.59,-0.087],[0.601,-0.082],[0.612,-0.076],[0.622,-0.071],[0.633,-0.063],[0.644,-0.055],[0.654,-0.046],[0.664,-0.038],[0.673,-0.03],[0.683,-0.024],[0.695,-0.018],[0.706,-0.013],[0.717,-0.009],[0.729,-0.008],[0.741,-0.01],[0.753,-0.015],[0.766,-0.021],[0.777,-0.028],[0.789,-0.036],[0.8,-0.045],[0.81,-0.055],[0.821,-0.064]],"C":[[0.821,-0.064],[0.826,-0.076],[0.831,-0.089],[0.836,-0.102],[0.841,-0.114],[0.846,-0.124],[0.853,-0.13],[0.867,-0.135],[0.882,-0.135],[0.893,-0.13],[0.901,-0.119],[0.904,-0.104],[0.903,-0.088],[0.899,-0.078],[0.891,-0.068],[0.881,-0.058],[0.87,-0.049],[0.86,-0.039],[0.852,-0.028],[0.845,-0.017],[0.837,-0.004],[0.831,0.008],[0.828,0.019],[0.829,0.028],[0.837,0.035],[0.851,0.04],[0.867,0.042],[0.883,0.044],[0.896,0.042],[0.909,0.038],[0.923,0.034],[0.934,0.031],[0.944,0.033],[0.949,0.042],[0.951,0.056],[0.952,0.073],[0.954,0.089],[0.959,0.102],[0.968,0.111],[0.979,0.118],[0.992,0.124],[1.004,0.131],[1.014,0.14],[1.019,0.151],[1.023,0.163],[1.026,0.176],[1.029,0.19],[1.032,0.203],[1.038,0.214],[1.045,0.224],[1.053,0.233],[1.062,0.242],[1.072,0.25],[1.082,0.258],[1.091,0.266],[1.1,0.275],[1.11,0.284],[1.12,0.293],[1.13,0.301],[1.139,0.31],[1.148,0.32],[1.156,0.331],[1.162,0.342],[1.169,0.355],[1.175,0.368],[1.181,0.382],[1.186,0.395],[1.189,0.408],[1.189,0.418],[1.187,0.427],[1.179,0.433],[1.165,0.436],[1.149,0.438],[1.136,0.44],[1.129,0.445],[1.13,0.454],[1.136,0.465],[1.146,0.476],[1.154,0.482],[1.164,0.487],[1.176,0.492],[1.19,0.496],[1.203,0.501],[1.217,0.505],[1.231,0.51],[1.243,0.515],[1.254,0.52],[1.266,0.528],[1.277,0.536],[1.286,0.544],[1.296,0.552],[1.306,0.56],[1.317,0.566],[1.33,0.572],[1.345,0.578],[1.359,0.582],[1.372,0.584],[1.382,0.582],[1.389,0.573],[1.392,0.558],[1.395,0.543],[1.402,0.53],[1.411,0.525],[1.422,0.521],[1.436,0.519],[1.451,0.517],[1.466,0.515],[1.48,0.512],[1.492,0.508],[1.501,0.502],[1.508,0.492],[1.512,0.481],[1.515,0.468],[1.517,0.455],[1.52,0.443],[1.524,0.432],[1.531,0.421],[1.539,0.41],[1.547,0.4],[1.555,0.391],[1.564,0.383],[1.575,0.372],[1.586,0.363],[1.596,0.36],[1.601,0.365],[1.605,0.374],[1.608,0.386],[1.611,0.4],[1.613,0.415],[1.615,0.431],[1.618,0.446],[1.62,0.46],[1.623,0.472],[1.626,0.485],[1.628,0.497],[1.631,0.509],[1.633,0.522],[1.636,0.534],[1.638,0.546]],"U":[[-1.026,0.345],[-1.037,0.35],[-1.049,0.355],[-1.06,0.36],[-1.071,0.365],[-1.083,0.37],[-1.094,0.374],[-1.106,0.379],[-1.117,0.384],[-1.129,0.388],[-1.141,0.392],[-1.154,0.397],[-1.167,0.401],[-1.179,0.406],[-1.192,0.41],[-1.205,0.413],[-1.218,0.416],[-1.23,0.419],[-1.243,0.42],[-1.255,0.421],[-1.268,0.421],[-1.281,0.421],[-1.293,0.419],[-1.306,0.418],[-1.318,0.415],[-1.33,0.412],[-1.343,0.408],[-1.353,0.404],[-1.364,0.399],[-1.375,0.392],[-1.386,0.386],[-1.397,0.378],[-1.407,0.371],[-1.418,0.364],[-1.428,0.357],[-1.439,0.35],[-1.449,0.344],[-1.462,0.337],[-1.474,0.328],[-1.487,0.32],[-1.499,0.312],[-1.511,0.306],[-1.523,0.302],[-1.534,0.301],[-1.546,0.304],[-1.557,0.311],[-1.568,0.319],[-1.579,0.329],[-1.59,0.339],[-1.602,0.348],[-1.612,0.354],[-1.622,0.36],[-1.633,0.366],[-1.644,0.371],[-1.655,0.377],[-1.665,0.383],[-1.676,0.389],[-1.687,0.395]],"D":[[-0.272,-0.297],[-0.272,-0.31],[-0.272,-0.323],[-0.272,-0.337],[-0.272,-0.35],[-0.272,-0.363],[-0.272,-0.376],[-0.272,-0.389],[-0.271,-0.403],[-0.271,-0.416],[-0.27,-0.429],[-0.269,-0.442],[-0.267,-0.456],[-0.266,-0.469],[-0.265,-0.482],[-0.264,-0.495],[-0.264,-0.508],[-0.263,-0.521],[-0.262,-0.534],[-0.261,-0.546],[-0.26,-0.559],[-0.26,-0.572],[-0.261,-0.584],[-0.263,-0.596],[-0.266,-0.607],[-0.272,-0.618],[-0.28,-0.627],[-0.289,-0.637],[-0.3,-0.646],[-0.311,-0.655],[-0.321,-0.664],[-0.33,-0.675],[-0.337,-0.687],[-0.342,-0.697],[-0.345,-0.707],[-0.348,-0.719],[-0.351,-0.73],[-0.353,-0.742],[-0.355,-0.755],[-0.356,-0.767],[-0.358,-0.78],[-0.359,-0.794],[-0.361,-0.807],[-0.362,-0.82],[-0.364,-0.834],[-0.367,-0.848],[-0.369,-0.859],[-0.371,-0.87],[-0.374,-0.882],[-0.376,-0.894],[-0.379,-0.905],[-0.381,-0.918],[-0.384,-0.93],[-0.386,-0.942],[-0.389,-0.955],[-0.392,-0.967],[-0.394,-0.98],[-0.397,-0.992],[-0.4,-1.005],[-0.403,-1.018],[-0.405,-1.03],[-0.408,-1.043],[-0.411,-1.056],[-0.414,-1.068],[-0.416,-1.081],[-0.419,-1.093]]},"M":[["St. Raguel Church","N",1.387],["Exit","N",2.676],["Football field","N",3.066],["Kuriftu restaurant","A",0.227],["Kids playground","A",0.351],["Rock Ground","A",0.536],["Kuriftu day spa","A",0.895],["Tomoca Coffee","A",1.034],["Zip line","A",1.531],["Zoma","B",0.173],["Kidus Giorgis gallery","B",0.585],["Ethio Circus","B",0.887],["Green Gold Coffee","C",1.587],["Go-karts","D",0.391],["Bilo's Pastry","N",3.224],["Kuriftu stables","A",0.45],["Nursery","B",0.736]],"P":[["main","Main entrance","gate",1.74,0.542,-1.61,"N",0,"The main gate, on the church side of the park. The sign shows car parking here, with Green Gold Coffee, Fresh Corner and Efoy Pizza close by."],["mariam","Entoto Mariam Church","see",1.734,0.74,-0.71,"N",0,"Orthodox church at the top of the main entrance road."],["raguel","St. Raguel Church","see",0.503,0.726,1.05,"N",1.387,"Orthodox church, 4.9 stars from 56 Google reviews. The sign marks a reading area beside it."],["exit","Exit","gate",-0.477,0.66,-0.33,"N",2.676,"A small exit with a two-storey guard tower."],["ball","Football field","do",-0.859,0.532,0.5,"N",3.066,"The community football field, just before the VIP entrance and the art gallery."],["bilo","Bilo's Pastry","food",-0.913,0.244,-0.08,"N",3.224,"The white pastry shop with the painted yellow and orange ball outside. Google lists ice cream, table service, takeout and a restroom."],["kaldi","Kaldi's Coffee","food",-1.117,0.256,1.56,"N",3.287,"Coffee stop, 4.3 stars from 19 Google reviews. Reviewers mention a jebena about a metre tall. The road forks here: south for the loop, west for the Sululta gate."],["art","Art gallery","see",-1.063,0.472,-0.43,"N",3.2,"Art gallery beside the VIP entrance road."],["krest","Kuriftu restaurant","food",-0.765,0.2,-1.11,"A",0.227,"First stop on the south road, run by Kuriftu."],["kids","Kids playground","do",-0.7,0.075,-1.66,"A",0.351,"Playground right beside the road, between the restaurant and the stables."],["stable","Kuriftu stables","do",-0.7,-0.05,-0.15,"A",0.45,"Horses, run by Kuriftu."],["rock","Rock Ground","do",-1.032,-0.162,2.15,"A",0.536,"Open-air amphitheatre. On the full loop from the main entrance, it is close to halfway."],["spa","Kuriftu day spa","do",-0.75,-0.403,2.2,"A",0.895,"Spa and massage at the Kuriftu resort, which also has tents to stay in. The resort has 4.3 stars from 201 Google reviews."],["tomoca","Tomoca Coffee","food",-0.547,-0.318,-0.94,"A",1.034,"Coffee stop, 4.7 stars from 20 Google reviews, with outdoor seating and a restroom."],["zip","Zip line","do",-0.293,-0.128,-1.0,"A",1.531,"Kuriftu's zip line, next to its tent area and wine bar. The sign marks a restroom at the junction just after it."],["zoma","Zoma","see",-0.093,-0.213,-0.22,"B",0.173,"Marked on the park sign, just after the turn-off to Addisu Gebeya."],["george","Kidus Giorgis gallery","see",0.276,-0.396,-2.52,"B",0.585,"Kidus Giorgis Interior Decoration and Art Gallery, where the road widens."],["nurse","Nursery","see",0.455,-0.267,-2.44,"B",0.736,"Plant nursery beside the circus."],["circus","Ethio Circus","do",0.549,-0.228,-2.79,"B",0.887,"Ethio Circus Entertainment, shortly before Meda Ber gate."],["meda","Meda Ber gate","gate",0.807,-0.221,2.67,"C",0,"The gate towards Shiro Meda, with a car park. After it, the road climbs back in tight bends."],["green","Green Gold Coffee","food",1.455,0.37,2.32,"C",1.587,"Coffee stop just before the main entrance."],["fresh","Fresh Corner","food",1.5,0.262,2.4,"C",1.6,"Restaurant at a lookout over the city, 4.4 stars from 39 Google reviews. Efoy Pizza is next door."],["scope","Telescope deck","see",1.53,0.165,2.78,"C",1.6,"The sign calls it the Maya Telescope Deck. A viewpoint at the end of the road."],["kart","Go-karts","do",-0.117,-0.697,-2.05,"D",0.391,"Go-karts, paintball and bow and arrow, all run by Kuriftu."],["add","Addisu Gebeya gate","gate",-0.51,-1.107,1.72,"D",0.834,"The closest gate to the zip line and go-karts, 4.6 stars from 100 Google reviews. Kategna and Mama's Kitchen are by the car park."],["sul","Sululta gate","gate",-1.718,0.481,0.35,"U",0.733,"Google lists this gate as temporarily closed, so check before relying on it. Park administration and Garden of Coffee are beside it."]],"WC":[["Restroom at the main entrance","C",1.728],["Restroom by St. Raguel","N",1.427],["Restroom by the zip line","A",1.7],["Restroom by the go-karts","D",0.453]]};
+const W={};
+{
+const $=i=>document.getElementById(i),E={},GATE={main:["Main entrance",0],sul:["Sululta gate",1,"U"],add:["Addisu Gebeya gate",2,"D"],meda:["Meda Ber gate",3]};
+const RING=["N","A","B","C"],BARE=/^(St\.|Bilo|Kaldi|Rock|Tomoca|Zoma|Ethio|Green|Fresh|Entoto|Kidus)/;
+for(const k in DATA.E){const p=DATA.E[k],c=[0];for(let i=1;i<p.length;i++)c.push(c[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));E[k]={p,c,L:c[c.length-1]}}
+const NODE=["Main entrance","Kaldi's Coffee",null,"Meda Ber gate"],ENDS={N:[0,1],A:[1,2],B:[2,3],C:[3,0],U:[1,"Sululta gate"],D:[2,"Addisu Gebeya gate"]};
+const PL=DATA.P.map(([id,n,k,x,y,a,e,d,f])=>({id,n,k,x,y,a,w:{e,d},f})),WC=DATA.WC.map(([n,e,d])=>({n,k:"wc",w:{e,d}}));
+function make(parts){
+ const legs=[],marks=[],pts=[],cum=[];let o=0;
+ const at=(e,d)=>{const{p,c}=E[e];let i=1;while(i<c.length-1&&c[i]<d)i++;const t=(d-c[i-1])/(c[i]-c[i-1]||1);return[p[i-1][0]+(p[i][0]-p[i-1][0])*t,p[i-1][1]+(p[i][1]-p[i-1][1])*t]};
+ const node=(e,d,s)=>{const i=d<1e-6?0:E[e].L-d<1e-6?1:-1;if(i<0)return;const q=ENDS[e][i],n=typeof q==="string"?q:NODE[q];if(n&&!(marks.length&&marks[marks.length-1].n===n&&s-marks[marks.length-1].s<.01))marks.push({n,s})};
+ for(const[e,a,b]of parts){const g=b>a?1:-1,L=Math.abs(b-a);if(L<1e-6)continue;const{p,c}=E[e];
+  if(!pts.length){pts.push(at(e,a));cum.push(0);node(e,a,0)}
+  const mid=[];p.forEach((q,i)=>{const u=(c[i]-a)*g;if(u>1e-6&&u<L-1e-6)mid.push([u,q])});mid.sort((x,y)=>x[0]-y[0]);for(const[u,q]of mid){pts.push(q);cum.push(o+u)}pts.push(at(e,b));cum.push(o+L);
+  DATA.M.filter(m=>m[1]===e).map(m=>({n:m[0],u:(m[2]-a)*g})).filter(m=>m.u>=0&&m.u<=L).sort((x,y)=>x.u-y.u).forEach(m=>marks.push({n:m.n,s:o+m.u}));
+  legs.push({e,a,b,g,L,o});o+=L;node(e,b,o)}
+ return{legs,marks,L:o,pts,cum}}
+const RF=(i,dir)=>{const e=RING[dir>0?i:(i+3)%4];return dir>0?[e,0,E[e].L]:[e,E[e].L,0]},step=(i,dir)=>(i+(dir>0?1:3))%4;
+function route(a,b,dir){const[,ai,as]=GATE[a],[,bi,bs]=GATE[b],P=[];if(as)P.push([as,E[as].L,0]);let i=ai;do{P.push(RF(i,dir));i=step(i,dir)}while(i!==bi);if(bs)P.push([bs,0,E[bs].L]);return make(P)}
+const len=P=>P.reduce((t,[,a,b])=>t+Math.abs(b-a),0);
+// both ways from where you stand to a gate, shortest first
+function ways(w,g){const[,ti,ts]=GATE[g],L=E[w.e].L,k=RING.indexOf(w.e);if(ts&&w.e===ts)return[[[w.e,w.d,L]]];
+ return[1,-1].map(dir=>{let P,i;if(k<0){P=[[w.e,w.d,0]];i=w.e==="U"?1:2}else{P=[dir>0?[w.e,w.d,L]:[w.e,w.d,0]];i=dir>0?(k+1)%4:k}for(let n=0;i!==ti&&n<4;n++){P.push(RF(i,dir));i=step(i,dir)}if(ts)P.push([ts,0,E[ts].L]);return P}).sort((x,y)=>len(x)-len(y))}
+const walked=(r,s)=>r.legs.filter(l=>l.o<s-1e-6).map(l=>{const u=Math.min(l.L,s-l.o);return[l.e,l.a,l.a+l.g*u]});
+const world=(r,s)=>{let l=r.legs[0];for(const x of r.legs)if(x.o<=s+1e-9)l=x;return{e:l.e,d:l.a+l.g*Math.min(s-l.o,l.L)}};
+// where a spot is on the walk; if the walk passes it twice, the next time from "from"
+const find=(r,w,from=0)=>{const hit=[],see=(e,d)=>{for(const l of r.legs)if(l.e===e){const u=(d-l.a)*l.g;if(u>-1e-6&&u<l.L+1e-6)hit.push(l.o+u)}};see(w.e,w.d);
+ if(!hit.length){const q=E[w.e],a=q.p[w.d<q.L/2?0:q.p.length-1];if(Math.min(w.d,q.L-w.d)<.03)r.pts.forEach((p,i)=>{if(Math.hypot(p[0]-a[0],p[1]-a[1])<.03)hit.push(r.cum[i])})}
+ if(!hit.length)return null;hit.sort((x,y)=>x-y);return hit.find(x=>x>=from-.045)??hit[hit.length-1]};
+const xy=(r,s)=>{const c=r.cum;let i=1;while(i<c.length-1&&c[i]<s)i++;const t=Math.max(0,Math.min(1,(s-c[i-1])/(c[i]-c[i-1]||1))),a=r.pts[i-1],b=r.pts[i];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};
+const off=[0];RING.forEach((e,i)=>off.push(off[i]+E[e].L));
+const rc=w=>{const k=RING.indexOf(w.e);return k<0?{r:off[w.e==="U"?1:2],x:w.d}:{r:off[k]+w.d,x:0}};
+const gap=(a,b)=>{if(a.e===b.e&&!RING.includes(a.e))return Math.abs(a.d-b.d);const A=rc(a),B=rc(b),g=Math.abs(A.r-B.r);return A.x+B.x+Math.min(g,off[4]-g)};
+const KEY="entoto-walk-1",NOW={e:"N",d:0,v:2,t:0},BASE={a:"main",b:"main",dir:1,s:0,v:2,t:0,p:3,live:false};
+let st={...BASE};try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&(GATE[v.a]||v.a==="gps"&&v.legs)&&GATE[v.b]&&isFinite(v.s))st=v}catch{}
+const build=()=>{try{if(st.legs)return make(st.legs)}catch{}delete st.legs;if(!GATE[st.a])st.a="main";return route(st.a,st.b,st.dir)};
+let R=build();
+const fresh=()=>{if(st.v!==2){let ok=0;for(const k of[st.dir,-st.dir]){const x=route(st.a,st.b,k),s=find(x,NOW);if(s!==null){st.dir=k;st.s=s;R=x;st.v=2;st.t=NOW.t;ok=1;break}}if(!ok){st={...BASE};R=route(st.a,st.b,st.dir)}}
+ if(!st.p)st.p=3;if(!st.t)st.t=Date.now()};fresh();
+const cur=()=>st.live?Math.min(R.L,st.s+Math.max(0,Date.now()-st.t)/36e5*st.p):st.s;
+const km=v=>v<1?Math.round(v*100)*10+" m":v.toFixed(1)+" km",name=n=>(BARE.test(n)?"":"the ")+n;
+const mins=v=>Math.max(1,Math.round(v/st.p*60)),time=v=>{const m=mins(v),h=Math.floor(m/60);return[h&&h+" h",m%60&&m%60+" min"].filter(Boolean).join(" ")},by=v=>{const d=new Date(Date.now()+v/st.p*36e5+108e5);return String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0")};
+const html=(e,h)=>{if(e._h!==h){e._h=h;e.innerHTML=h}};
+function near(){const s=cur();let i=-1;R.marks.forEach((m,j)=>{if(Math.abs(m.s-s)<.045&&(i<0||Math.abs(m.s-s)<Math.abs(R.marks[i].s-s)))i=j});return i}
+const between=s=>{const M=R.marks;let i=-1;M.forEach((m,j)=>{if(Math.abs(m.s-s)<.045&&(i<0||Math.abs(m.s-s)<Math.abs(M[i].s-s)))i=j});if(i>=0)return"at "+name(M[i].n);let a=0;M.forEach((m,j)=>{if(m.s<s)a=j});const z=M[Math.min(a+1,M.length-1)].n;return z===M[a].n?"near "+name(z):"between "+name(M[a].n)+" and "+name(z)};
+// where a place is, seen from you
+function rel(p){const s=cur(),w=world(R,s),q=find(R,p.w,s),g=gap(w,p.w);
+ if(p.id===st.b&&R.L-s>.045)return{s:R.L,d:R.L-s,t:"Your finish: "+km(R.L-s)+" ahead, about "+time(R.L-s)+"."+(g<R.L-s-.05?" The shortest way there is "+km(g)+".":"")};
+ if(q===null)return{s:null,d:gap(w,p.w)+100,t:"Not on your walk. "+km(gap(w,p.w))+" from you by the shortest road."};
+ if(Math.abs(q-s)<.045)return{s:q,d:0,t:"You're here now."};
+ return q>s?{s:q,d:q-s,t:km(q-s)+" ahead, about "+time(q-s)+"."}:{s:q,d:s-q+50,t:km(s-q)+" behind you."}}
+function show(){
+ const s=cur(),p=Math.round(s/R.L*100),M=R.marks,n=near();
+ $("pct").textContent=100-p+"%";$("togo").textContent=s>=R.L-.01?"left. You made it.":"left, about "+time(R.L-s)+", done by "+by(R.L-s);
+ $("fill").style.width=p+"%";$("done").textContent=km(s)+" walked";$("left").textContent=km(R.L-s)+" left";
+ $("hud").textContent=100-p+"% left, "+km(R.L-s);
+ $("at").textContent=(st.live?"You should be ":"You're ")+between(s);
+ let pi=-1;M.forEach((m,j)=>{if(m.s<s-.045)pi=j});const ni=M.findIndex(m=>m.s>s+.045);
+ const b=(id,m,t,real)=>{const x=$(id);x.disabled=!m;html(x,"<small>"+t+"</small>"+(m?m.n:"None"));x.onclick=()=>m&&go(m.s,real)};
+ b("prev",M[pi],"Back to");b("next",M[ni],"I've reached",1);
+ $("pos").value=s/R.L*1000;$("pos").style.setProperty("--p",s/R.L*100+"%");$("pos").setAttribute("aria-valuetext",p+"% walked");
+ html($("live"),st.live?`My pin is moving with me<small>Estimated at ${st.p.toFixed(1)} km/h. Tap a place when you reach it to correct it, or tap here to stop.</small>`:`Move my pin as I walk<small>Uses your pace, ${st.p.toFixed(1)} km/h, or tap Start live GPS at the top to use your real position</small>`);$("live").setAttribute("aria-pressed",st.live);
+ html($("ahead"),M.map((m,i)=>m.s>s+.045?`<li><button type="button" data-i="${i}"><span>${m.n}${i===M.length-1?" (finish)":""}</span><b>${km(m.s-s)}</b></button></li>`:"").join("")||"<li>Nothing. You've finished.</li>");
+ plan();found();W.card?.();
+ try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}
+ W.draw?.()}
+function dirs(){
+ const hide=st.a==="gps"||!!W.gps?.on;$("dl").parentElement.hidden=hide;if(hide)return;
+ const x=route(st.a,st.b,1),y=route(st.a,st.b,-1);let i=0;while(x.marks[i]&&y.marks[i]&&x.marks[i].n===y.marks[i].n)i++;
+ [["d1",x,1],["d2",y,-1]].forEach(([id,r,d])=>{$(id).innerHTML=(r.marks[i]?.n||"")+" first<small>"+r.L.toFixed(1)+" km</small>";$(id).setAttribute("aria-pressed",!st.legs&&st.dir===d);$(id).onclick=()=>set({dir:d})})}
+function opts(){$("from").innerHTML=Object.entries(GATE).map(([k,g])=>`<option value="${k}">${g[0]}</option>`).join("")+(st.a==="gps"?'<option value="gps">Where you turned on GPS</option>':"");$("from").value=st.a;
+ $("to").innerHTML=Object.entries(GATE).map(([k,g])=>`<option value="${k}">${k===st.a?"Back at the start, full loop":g[0]+", one way"}</option>`).join("");$("to").value=st.b}
+function set(o){if(W.gps?.on)return W.gps.set(o);if(!GATE[o.a||st.a])o.a="main";W.stop?.();const c=cur(),w=world(R,c),n=near(),nm=n>=0?R.marks[n].n:null;if(o.a&&st.a===st.b)o.b=o.a;Object.assign(st,o);delete st.legs;if(!o.dir){const f=d=>find(route(st.a,st.b,d),w)??99;st.dir=f(-1)<f(1)?-1:1}R=route(st.a,st.b,st.dir);const s=find(R,w);
+ $("note").textContent=s===null?"This walk doesn't go past "+(nm?name(nm):"where you were")+", so you're back at its start.":"";st.s=s??0;st.t=Date.now();opts();dirs();W.reroute?.();show()}
+const calm=matchMedia("(prefers-reduced-motion:reduce)");let tw;
+// real=1: you confirmed you are there, so learn your pace from it
+function go(s,real){if(W.gps?.on)return;cancelAnimationFrame(tw);$("note").textContent="";const now=Date.now(),a=cur(),h=(now-st.t)/36e5,v=(s-st.s)/h;
+ if(real&&s-st.s>.1&&h>.04&&h<2&&v>1&&v<6.5)st.p=v;const lv=st.live;st.live=false;st.t=now;
+ const end=()=>{st.s=s;st.t=now;st.live=lv;show()};if(calm.matches)return end();
+ const t0=performance.now(),f=t=>{const k=Math.min(1,(t-t0)/600);if(k===1)return end();st.s=a+(s-a)*(1-(1-k)**3);show();tw=requestAnimationFrame(f)};tw=requestAnimationFrame(f)}
+$("pos").oninput=e=>{cancelAnimationFrame(tw);$("note").textContent="";st.s=e.target.value/1000*R.L;st.t=Date.now();show()};
+$("live").onclick=()=>{st.s=cur();st.t=Date.now();st.live=!st.live;show()};
+setInterval(()=>{if(st.live&&!document.hidden)show()},4000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&st.live)show()});
+$("from").onchange=e=>set({a:e.target.value});$("to").onchange=e=>set({b:e.target.value});
+$("ahead").onclick=e=>{const b=e.target.closest("button");if(b){const n=R.marks[b.dataset.i].n;W.open?W.open(PL.find(p=>p.n===n),1):go(R.marks[b.dataset.i].s)}};
+// ---- shortest way to finish
+let undo=null;
+function take(g){if(W.gps?.on)return W.gps.take(g);const s=cur(),old=JSON.stringify(st);const P=[...walked(R,s),...ways(world(R,s),g)[0]];undo=old;Object.assign(st,{legs:P,b:g,s,t:Date.now()});R=build();$("note").textContent="";opts();dirs();W.reroute?.();show();W.whole?.()}
+function turns(){const s=cur(),out=[],hd=(u,v)=>{const a=xy(R,u),b=xy(R,v);return Math.atan2(b[1]-a[1],b[0]-a[0])};
+ R.legs.forEach((l,i)=>{const n=R.legs[i+1];if(!n||n.o<s-.01)return;const q=l.b<1e-6?ENDS[l.e][0]:E[l.e].L-l.b<1e-6?ENDS[l.e][1]:null;
+  if(n.e===l.e&&n.g===l.g)return;if(q===null||n.e===l.e){out.push([n.o-s,"Turn around and walk back","uturn"]);return}if(q!==1&&q!==2)return;
+  let a=(hd(n.o,Math.min(R.L,n.o+.05))-hd(Math.max(0,n.o-.05),n.o))*180/Math.PI;a=((a+540)%360)-180;const t=Math.abs(a)<22?"go straight on":(Math.abs(a)<62?"keep ":"turn ")+(a>0?"left":"right");
+  out.push([n.o-s,(q===1?"At Kaldi's Coffee, ":"At the junction by the zip line, ")+t,Math.abs(a)<22?"straight":(Math.abs(a)<62?"k":"")+(a>0?"left":"right")])});
+ out.push([R.L-s,"Finish at "+name(GATE[st.b][0]),"end"]);return out}
+function plan(){const s=cur(),w=world(R,s),L=Object.keys(GATE).map(g=>{const P=ways(w,g)[0];return{g,n:GATE[g][0],d:len(P)}}).sort((a,b)=>a.d-b.d),best=L.find(x=>x.g!=="sul"),left=R.L-s,on=x=>x.g===st.b&&Math.abs(left-x.d)<.03,done=left<.01;
+ $("quick").hidden=done;html($("quick"),on(best)?`<small>You're on the shortest route</small>${best.n}, ${mins(best.d)} min`:`<small>Shortest way to finish, tap to take it</small>${best.n}: ${km(best.d)}, ${mins(best.d)} min`);$("quick").disabled=on(best);$("quick").onclick=()=>take(best.g);
+ const mx=Math.max(left,...L.map(x=>x.d));
+ html($("ways"),L.map(x=>`<li><button type="button" data-g="${x.g}" aria-pressed="${on(x)}"><span>${x.n}${x.g===st.a?" (your start)":""}<small>${on(x)?"Your route now. ":""}${x.g==="sul"?"Google says temporarily closed. ":""}${km(x.d)}, there by ${by(x.d)}</small></span><b>${mins(x.d)} min</b><i style="width:${x.d/mx*100}%"></i></button></li>`).join("")+(L.some(on)||done?"":`<li class="now"><span>Your route now, to ${name(GATE[st.b][0])}<small>${km(left)}, there by ${by(left)}</small></span><b>${mins(left)} min</b><i style="width:${left/mx*100}%"></i></li>`));
+ $("whence").textContent="From where your pin is, "+between(s)+".";$("undo").hidden=!undo;$("pace").textContent=st.p.toFixed(1)+" km/h";
+ html($("turns"),turns().map(([d,t])=>`<li><b>${d<.02?"Now":km(d)}</b><span>${t}</span></li>`).join(""))}
+$("ways").onclick=e=>{const b=e.target.closest("button");if(b)take(b.dataset.g)};
+$("undo").onclick=()=>{const c=cur(),w=world(R,c);st=JSON.parse(undo);undo=null;R=build();const s=find(R,w,st.s);if(s!==null){st.s=s;st.t=Date.now()}opts();dirs();W.reroute?.();show()};
+for(const[i,d]of[["slow",-.5],["fast",.5]])$(i).onclick=()=>{const c=cur();st.s=c;st.t=Date.now();st.p=Math.max(1.5,Math.min(6,Math.round((st.p+d)*2)/2));show()};
+// what to show
+const KIND=[["","Everything"],["food","Coffee and food"],["wc","Restrooms"],["do","Things to do"],["see","Sights"],["gate","Gates"]];let kind="";
+$("kinds").innerHTML=KIND.map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${k===""}">${t}</button>`).join("");
+$("kinds").onclick=e=>{const b=e.target.closest("button");if(!b)return;kind=b.dataset.k;for(const x of $("kinds").children)x.setAttribute("aria-pressed",x===b);found();W.filter?.()};
+function found(){if(!kind){$("found").textContent="Tap any place on the map to see what it is.";return}
+ const L=[...PL,...WC].filter(p=>p.k===kind).map(p=>({p,r:rel(p)})).sort((a,b)=>a.r.d-b.r.d);const x=L.find(q=>q.r.d>0&&q.r.d<50);
+ $("found").textContent=x?"Next: "+x.p.n+", "+km(x.r.d)+" ahead.":"None ahead on this walk. Nearest: "+L[0].p.n+"."}
+Object.assign(W,{nav:{make,ways,walked,len,GATE,ENDS,name,mins,time,by,turns,opts,dirs,show,setRoute:(legs,b,s)=>{Object.assign(st,{legs,b,s,t:Date.now(),live:false});undo=null;R=build()}},E,PL,WC,xy,go,near,calm,rel,cur,km,between,world,find});Object.defineProperties(W,{kind:{get:()=>kind},R:{get:()=>R},st:{get:()=>st}});
+const start=d=>{if(d&&(GATE[d.a]||d.legs)&&GATE[d.b]){st={...d};R=build();fresh()}opts();dirs();W.reroute?.();show()};
+start();const h=window.claude?.hot;h?.snapshot?.(()=>st);h?.ready?.(start);
+}
+</script>
+<script src="three.min.js"></script>
+<script src="OrbitControls.js"></script>
+<script src="trees.js"></script>
+<script src="world.js"></script>
+<script src="build3d.js"></script>
+<script src="real.js"></script>
+<script src="gps.js"></script>
+<script>if("serviceWorker"in navigator&&isSecureContext)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+
+</body></html>
