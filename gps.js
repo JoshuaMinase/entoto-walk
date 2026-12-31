@@ -26,16 +26,17 @@ function match(x,y,acc,t){const em=i=>{const a=nd[i].x-x,b=nd[i].y-y;return-(a*a
 
 let sT=0,back=0,last=null,trav=0,pace=[],voice=true,said=new Set(),toast="",toastT=0,told=0,lock=null,wid=null,acc=0,alt=null,away=null,fixT=0,strk=0,done=false,offered="";
 try{voice=localStorage.getItem("entoto-voice")!=="0"}catch{}
-const km=v=>v<1?Math.max(10,Math.round(v*100)*10)+" m":v.toFixed(1)+" km",sayKm=v=>v<1?Math.max(10,Math.round(v*100)*10)+" metres":v.toFixed(1)+" kilometres",min=v=>{const m=N.mins(v);return m===1?"1 minute":m<60?m+" minutes":(h=>h+(h>1?" hours":" hour")+(m%60?" "+m%60+" minutes":""))(Math.floor(m/60))},gate=()=>N.name(N.GATE[W.st.b][0]);
-const speak=(t,cut)=>{toast=t;toastT=Date.now();if(voice&&"speechSynthesis"in window){try{if(cut)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=1;speechSynthesis.speak(u)}catch{}}if(cut&&navigator.vibrate)navigator.vibrate(120)};
+const km=v=>v<1?Math.max(10,Math.round(v*100)*10)+" m":v.toFixed(1)+" km",sayKm=v=>v<1?Math.max(10,Math.round(v*100)*10)+" metres":v.toFixed(1)+" kilometres",min=(v,u=0)=>{const m=N.mins(v,u);return m===1?"1 minute":m<60?m+" minutes":(h=>h+(h>1?" hours":" hour")+(m%60?" "+m%60+" minutes":""))(Math.floor(m/60))},gate=()=>N.name(N.GATE[W.st.b][0]);
+const amV=()=>{try{return speechSynthesis.getVoices().find(v=>/^am/i.test(v.lang))}catch{}};
+const speak=(t,cut)=>{const am=W.am?.(t),v=am&&amV();toast=am||t;toastT=Date.now();if(voice&&"speechSynthesis"in window){try{if(cut)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(v?am:t);if(v)u.voice=v;u.lang=v?v.lang:"en-US";u.rate=1;speechSynthesis.speak(u)}catch{}}if(cut&&navigator.vibrate)navigator.vibrate(120)};
 const put=(legs,s,b)=>{N.setRoute(tidy(legs),b||W.st.b,s);sT=s;N.opts();N.dirs();W.reroute?.();N.show()};
 const pos=w=>{const i=idx(w);return nd[i]};
 const openGates=w=>Object.keys(N.GATE).map(g=>({g,P:N.ways(w,g)[0]})).map(o=>({...o,d:N.len(o.P)})).sort((a,b)=>a.d-b.d);
 function begin(w){const st=W.st,fresh=!(st.a==="gps"&&st.legs&&Date.now()-st.t<4*36e5);last=w;done=false;
  if(!fresh){step(w,1);speak("Live GPS is back on. "+km2go(),1);return}
  const keep=G.chosen,L=openGates(w).filter(o=>o.g!=="sul"&&o.d>.1),o=(keep&&openGates(w).find(q=>q.g===keep&&q.d>.02))||L[0];st.a="gps";put(o.P,0,o.g);
- speak((keep?"Live GPS is on. ":"Live GPS is on. The shortest way to finish is ")+(keep?km2go():gate()+": "+sayKm(W.R.L)+", about "+min(W.R.L)+"."),1);W.goNear?.()}
-const km2go=()=>sayKm(W.R.L-W.st.s)+" to "+gate()+", about "+min(W.R.L-W.st.s)+".";
+ speak((keep?"Live GPS is on. ":"Live GPS is on. The shortest way to finish is ")+(keep?km2go():gate()+": "+sayKm(W.R.L)+", about "+min(W.R.L,N.upTo(0,W.R.L))+"."),1);W.goNear?.()}
+const km2go=()=>sayKm(W.R.L-W.st.s)+" to "+gate()+", about "+min(W.R.L-W.st.s,N.upTo(W.st.s,W.R.L))+".";
 function step(w,quiet){const R=W.R,st=W.st,s=sT,p=pos(w),from=W.world(R,Math.min(s,R.L)),C=link(from,w),dl=N.len(C);if(dl<.0005)return;trav+=dl;
  // is this still on the planned route, ahead of where you were?
  let hit=null,hb=1e9;for(let i=0;i<R.pts.length;i++){const c=R.cum[i];if(c<s-.012||c>s+dl*2.2+.05)continue;const d=Math.hypot(R.pts[i][0]*1000-p.x,R.pts[i][1]*1000-p.y);if(d<13){const v=Math.abs(c-(s+dl))+d/4000;if(v<hb){hb=v;hit=c}}}
@@ -45,9 +46,10 @@ function step(w,quiet){const R=W.R,st=W.st,s=sT,p=pos(w),from=W.world(R,Math.min
  if(s>=R.L-.05&&dl<.06)return;if(!quiet&&G.sure<1.4&&dl<.09){trav-=dl;return}strk=0;back+=dl;const W0=N.walked(R,s),L=C[C.length-1],g=L?Math.sign(L[2]-L[1]):0,op=N.ways(w,st.b),fw=op.find(P=>P[0]&&L&&P[0][0]===L[0]&&Math.sign(P[0][2]-P[0][1])===g&&Math.abs(P[0][2]-P[0][1])>1e-6);let pick=op[0];const turn=fw!==pick&&L;if(turn&&fw&&back>.13&&G.sure>1.5&&N.len(fw)<N.len(op[0])*2.5+.4)pick=fw;
  const legs=[...W0,...C,...pick],s2=N.len(W0)+N.len(C);if(N.len(pick)<.004){put([...W0,...C],Math.max(0,s2-.001));last=w;return}
  put(legs,s2);last=w;if(quiet)return;const key=pick===fw?"on":turn?"turn":"new";
- if(back>.04&&offered!==key){offered=key;const d=N.len(pick);speak(key==="turn"?"You're heading away from "+gate()+". The shortest way is to turn around: "+sayKm(d)+", about "+min(d)+".":(key==="on"?"OK, going this way instead. ":"New shortest route. ")+sayKm(d)+" to "+gate()+", about "+min(d)+".",1);said.clear()}}
+ if(back>.04&&offered!==key){offered=key;const d=N.len(pick);speak(key==="turn"?"You're heading away from "+gate()+". The shortest way is to turn around: "+sayKm(d)+", about "+min(d,N.rise(pick))+".":(key==="on"?"OK, going this way instead. ":"New shortest route. ")+sayKm(d)+" to "+gate()+", about "+min(d,N.rise(pick))+".",1);said.clear()}}
 // ---- a new GPS reading
-function feed(la,lo,a,t){const[x,y]=toM(la,lo);acc=a;fixT=Date.now();if(a>120){G.mode="rough";return ui()}const[d,q]=near(x,y);
+let lastFix=null;
+function feed(la,lo,a,t){lastFix={la,lo,a,t};const[x,y]=toM(la,lo);acc=a;fixT=Date.now();if(a>120){G.mode="rough";return ui()}const[d,q]=near(x,y);
  if(d>330){G.mode="away";let m=1e18,b=null;for(const g in N.GATE){const w=W.PL.find(p=>p.id===g).w,p=pos(w),e=Math.hypot(p.x-x,p.y-y);if(e<m){m=e;b=[g,p]}}away={g:b[0],d:m/1000,b:Math.atan2(b[1].x-x,b[1].y-y)};reset();return ui()}
  const i=match(x,y,a,t),w={e:nd[i].e,d:nd[i].d};if(G.mode!=="on"){G.mode="on";begin(w)}else if(!last||last.e!==w.e||Math.abs(last.d-w.d)>1e-6)step(w);
  pace.push([t,trav]);while(pace.length>2&&t-pace[0][0]>15*6e4)pace.shift();const h=(t-pace[0][0])/36e5,k=trav-pace[0][1];if(h>.1&&k>.25)W.st.p=Math.max(1.2,Math.min(6.5,k/h));ui()}
@@ -63,11 +65,11 @@ function ui(){if(!G.on)return;const el=$("nav"),A=$("narr"),st=W.st;let big="",s
   else{const c=bearing(),r=G.hdg===null?null:ang(c-G.hdg),wrong=r!==null&&Math.abs(r)>125;rot=r===null?{left:-90,right:90,kleft:-40,kright:40,uturn:180}[act]&&d<.06?{left:-90,right:90,kleft:-40,kright:40,uturn:180}[act]:0:r;
    const m=txt.match(/^(At [^,]+), (.*)$/),what=m?m[2][0].toUpperCase()+m[2].slice(1):txt;
    if(act==="uturn"&&d<.03){big="Turn around";sub="The shortest way to "+gate()+" is behind you"}else if(wrong&&d>.03){big="Turn around";sub="Your route goes the other way"}else if(act==="end"){big=d>.14?"Keep going":"Almost there";sub=N.GATE[st.b][0]+" in "+km(d)}else if(d<.03){big=what;sub=m?m[1]:""}else{big=what+" in "+km(d);sub=m?m[1]:""}
-   sub+=". "+km(left)+" left, "+N.time(left)+", done by "+N.by(left);
+   sub+=". "+km(left)+" left, "+N.time(left,N.upTo(st.s,W.R.L))+", done by "+N.by(left,N.upTo(st.s,W.R.L));
    if(!quietT()){const id=Math.round((st.s+d)*50)+act,say=(k,t)=>{if(!said.has(id+k)){said.add(id+k);speak(t,1);return true}},w2=m?m[2]+" at"+m[1].slice(2):txt;
     if(act!=="uturn"&&act!=="end"){if(d<.035)say("n",w2[0].toUpperCase()+w2.slice(1)+".");else if(d<.12&&d>.05)say("c","In about "+sayKm(d)+", "+w2+".")}else if(act==="end"&&d<.14&&d>.05)say("e",gate()[0].toUpperCase()+gate().slice(1)+" is "+sayKm(d)+" ahead.")
     for(const k of W.R.marks)if(Math.abs(k.s-st.s)<.012&&k.s>.08&&k.s<W.R.L-.05&&!/gate|Kaldi/.test(k.n)&&!said.has("m"+k.n)){said.add("m"+k.n);speak("You've reached "+N.name(k.n)+". "+sayKm(left)+" left.");break}}}}
- el.hidden=!!W.roaming||!!W.touring;$("nbig").textContent=big;$("nsub").textContent=sub;A.dataset.i=ic;A.firstElementChild.style.transform=`rotate(${rot}deg)`;
+ el.hidden=!!W.roaming||!!W.touring;$("nbig").textContent=W.am?.(big)||big;$("nsub").textContent=W.amSub?.(sub)||sub;A.dataset.i=ic;A.firstElementChild.style.transform=`rotate(${rot}deg)`;
  const show=toast&&Date.now()-toastT<9000;$("nsay").hidden=!show;if(show)$("nsay").textContent=toast;
  $("gs").textContent=G.mode==="on"?"GPS accurate to "+Math.round(acc)+" m"+(alt!==null?", altitude about "+Math.round(alt).toLocaleString("en-US")+" m":"")+(Date.now()-fixT>20000?". Signal lost, waiting":""):G.mode==="rough"?"Precise Location is off":G.mode==="away"?"Outside the park":"Waiting for GPS";W.need?.()}
 const quietT=()=>Date.now()-toastT<3500;
@@ -79,7 +81,7 @@ let hx=0,hy=0,ho=0;const turnTo=h=>{const r=h*Math.PI/180;if(G.hdg===null){hx=Ma
 const orient=e=>{const sc=(screen.orientation&&screen.orientation.angle)||window.orientation||0;if(typeof e.webkitCompassHeading==="number"&&!isNaN(e.webkitCompassHeading)&&!(e.webkitCompassAccuracy<0))turnTo(e.webkitCompassHeading+sc);else if((e.absolute||e.type==="deviceorientationabsolute")&&typeof e.alpha==="number")turnTo(360-e.alpha+sc)};G.orient=orient;
 // ---- on and off
 const awake=async()=>{try{lock=await navigator.wakeLock?.request("screen")}catch{}};document.addEventListener("visibilitychange",()=>{if(!document.hidden&&G.on){awake();ui()}});
-const ok=p=>{alt=typeof p.coords.altitude==="number"&&(p.coords.altitudeAccuracy??99)<40?p.coords.altitude:null;const c=p.coords;if(G.hdg===null&&c.speed>.8&&typeof c.heading==="number"&&!isNaN(c.heading))G.trk=c.heading;feed(c.latitude,c.longitude,c.accuracy||20,p.timestamp||Date.now())};
+const ok=p=>{alt=typeof p.coords.altitude==="number"&&(p.coords.altitudeAccuracy??99)<40?p.coords.altitude:null;const c=p.coords;if(G.hdg===null&&c.speed>.8&&typeof c.heading==="number"&&!isNaN(c.heading))G.trk=c.heading;W.track?.(p);feed(c.latitude,c.longitude,c.accuracy||20,p.timestamp||Date.now())};
 const no=e=>{if(e.code===1){stop();$("gs").hidden=false;$("gs").textContent="Location is blocked for this page. On iPhone: tap the page menu in the address bar, then Website Settings, Location, Allow. Then tap Start live GPS again."}else if(!G.mode)ui()};
 async function start(){if(!("geolocation"in navigator)){$("gs").hidden=false;$("gs").textContent="This browser has no GPS access. Open the page in Safari or Chrome.";return}
  G.on=true;G.mode=null;reset();trav=0;pace=[];said.clear();sT=W.st.s;document.body.classList.add("gps");$("gpsb").textContent="Stop GPS";$("gpsb").setAttribute("aria-pressed",true);$("gs").hidden=false;try{speechSynthesis.speak(new SpeechSynthesisUtterance(" "))}catch{}
@@ -90,5 +92,5 @@ $("gpsb").onclick=()=>G.on?stop():start();
 const vb=()=>{$("vox").textContent=voice?"Voice on":"Voice off";$("vox").setAttribute("aria-pressed",voice)};vb();$("vox").onclick=()=>{voice=!voice;try{localStorage.setItem("entoto-voice",voice?"1":"0")}catch{}if(!voice)speechSynthesis?.cancel();vb();if(voice)speak("Voice is on.",1)};
 // choosing another finish while GPS runs keeps your real position
 G.set=o=>{const st=W.st,w=last||W.world(W.R,st.s);if(o.b){G.chosen=o.b;const W0=N.walked(W.R,sT);if(N.len(N.ways(w,o.b)[0])<.01)return;put([...W0,...N.ways(w,o.b)[0]],N.len(W0),o.b);speak(km2go(),1)}if(o.a&&o.a!=="gps"){const g=W.PL.find(p=>p.id===o.a).w,C=link(g,w),s=N.len(C);st.a=o.a;put([...C,...N.ways(w,st.b)[0]],s)}done=false;said.clear();ui()};
-G.take=g=>G.set({b:g});G.link=link;G.start=start;G.stop=stop;G.ui=ui;
+G.fix=()=>lastFix;G.take=g=>G.set({b:g});G.link=link;G.start=start;G.stop=stop;G.ui=ui;
 }
