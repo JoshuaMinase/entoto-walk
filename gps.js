@@ -31,21 +31,23 @@ function begin(w){const st=W.st,fresh=!(st.a==="gps"&&st.legs&&Date.now()-st.t<4
  const keep=G.chosen||(st.b==="go"?"go":null),L=openGates(w).filter(o=>N.OUT.includes(o.g)&&o.d>.1),o=(keep&&openGates(w).find(q=>q.g===keep&&q.d>.02))||L[0];st.a="gps";put(o.P,0,o.g);
  speak((keep?"Live GPS is on. ":"Live GPS is on. The shortest way to finish is ")+(keep?km2go():gate()+": "+sayKm(W.R.L)+", about "+min(W.R.L,N.upTo(0,W.R.L))+"."),1);W.goNear?.()}
 const km2go=()=>sayKm(W.R.L-W.st.s)+" to "+gate()+", about "+min(W.R.L-W.st.s,N.upTo(W.st.s,W.R.L))+".";
-function step(w,quiet){const R=W.R,st=W.st,s=sT,p=pos(w),from=W.world(R,Math.min(s,R.L)),C=link(from,w),dl=N.len(C);if(dl<.0005)return;trav+=dl;
+let raw=1e9;const togo=w=>N.len(link(w,N.GATE[W.st.b][1])),there=w=>{sT=W.st.s=W.R.L;last=w;W.draw?.();N.show()};
+function leave(w){const o=openGates(w).filter(o=>N.OUT.includes(o.g)&&o.d>.1)[0];if(!o)return;const was=gate(),A=[...N.walked(W.R,W.R.L),...link(N.GATE[W.st.b][1],w)];G.chosen=null;done=false;back=strk=0;offered="";said.clear();put([...A,...o.P],N.len(A),o.g);speak("You've left "+was+". The shortest way to finish is "+gate()+": "+sayKm(o.d)+", about "+min(o.d,N.rise(o.P))+".",1)}
+function step(w,quiet){const R=W.R,st=W.st,s=sT,p=pos(w),from=W.world(R,Math.min(s,R.L)),C=link(from,w),dl=N.len(C);if(dl<.0005)return;trav+=dl;if(done){last=w;if(togo(w)>(st.b==="go"?.15:.3))leave(w);return}const rem=R.L-s;if(!quiet&&rem<.25&&(raw<45||togo(w)<.045))return there(w);
  // is this still on the planned route, ahead of where you were?
  let hit=null,hb=1e9;for(let i=0;i<R.pts.length;i++){const c=R.cum[i];if(c<s-.012||c>s+dl*2.2+.05)continue;const d=Math.hypot(R.pts[i][0]*1000-p.x,R.pts[i][1]*1000-p.y);if(d<13){const v=Math.abs(c-(s+dl))+d/4000;if(v<hb){hb=v;hit=c}}}
  if(hit!==null){for(const l of R.legs)if(l.e===w.e){const u=l.o+(w.d-l.a)*l.g;if(u>=l.o-1e-6&&u<=l.o+l.L+1e-6&&Math.abs(u-hit)<.02)hit=u}
   sT=Math.max(s,hit);strk+=dl;if(strk>.04){back=0;offered=""}last=w;return}
  // off it: follow you, and find the best way from here
- if(s>=R.L-.05&&dl<.06)return;if(!quiet&&G.sure<1.4&&dl<.09){trav-=dl;return}strk=0;back+=dl;const W0=N.walked(R,s),L=C[C.length-1],g=L?Math.sign(L[2]-L[1]):0,op=N.ways(w,st.b,1),fw=op.find(P=>P[0]&&L&&P[0][0]===L[0]&&Math.sign(P[0][2]-P[0][1])===g&&Math.abs(P[0][2]-P[0][1])>1e-6);let pick=op[0];const turn=fw!==pick&&L;if(turn&&fw&&back>.13&&G.sure>1.5&&N.len(fw)<N.len(op[0])*2.5+.4)pick=fw;
+ if(!quiet&&rem<.1&&togo(w)<.12)return there(w);if(s>=R.L-.05&&dl<.06)return;if(!quiet&&G.sure<1.4&&dl<.09){trav-=dl;return}strk=0;back+=dl;const W0=N.walked(R,s),L=C[C.length-1],g=L?Math.sign(L[2]-L[1]):0,op=N.ways(w,st.b,1),fw=op.find(P=>P[0]&&L&&P[0][0]===L[0]&&Math.sign(P[0][2]-P[0][1])===g&&Math.abs(P[0][2]-P[0][1])>1e-6);let pick=op[0];const turn=fw!==pick&&L;if(turn&&fw&&back>.13&&G.sure>1.5&&N.len(fw)<N.len(op[0])*2.5+.4)pick=fw;
  const legs=[...W0,...C,...pick],s2=N.len(W0)+N.len(C);if(N.len(pick)<.004){put([...W0,...C],Math.max(0,s2-.001));last=w;return}
  put(legs,s2);last=w;if(quiet)return;const key=pick===fw?"on":turn?"turn":"new";
- if(back>.04&&offered!==key){offered=key;const d=N.len(pick);speak(key==="turn"?"You're heading away from "+gate()+". The shortest way is to turn around: "+sayKm(d)+", about "+min(d,N.rise(pick))+".":(key==="on"?"OK, going this way instead. ":"New shortest route. ")+sayKm(d)+" to "+gate()+", about "+min(d,N.rise(pick))+".",1);said.clear()}}
+ if(back>(key==="turn"&&G.sure<4?.075:.045)&&offered!==key){offered=key;const d=N.len(pick);speak(key==="turn"?"You're heading away from "+gate()+". The shortest way is to turn around: "+sayKm(d)+", about "+min(d,N.rise(pick))+".":(key==="on"?"OK, going this way instead. ":"New shortest route. ")+sayKm(d)+" to "+gate()+", about "+min(d,N.rise(pick))+".",1);said.clear()}}
 // ---- a new GPS reading
 let lastFix=null;
 function feed(la,lo,a,t){lastFix={la,lo,a,t};const[x,y]=toM(la,lo);acc=a;fixT=Date.now();if(a>120){G.mode="rough";return ui()}const[d,q]=near(x,y);
  if(d>330){G.mode="away";let m=1e18,b=null;for(const g of[...N.OUT,"sul"]){const p=pos(N.GATE[g][1]),e=Math.hypot(p.x-x,p.y-y);if(e<m){m=e;b=[g,p]}}away={g:b[0],d:m/1000,b:Math.atan2(b[1].x-x,b[1].y-y)};reset();return ui()}
- const i=match(x,y,a,t),w={e:nd[i].e,d:nd[i].d};if(G.mode!=="on"){G.mode="on";begin(w)}else if(!last||last.e!==w.e||Math.abs(last.d-w.d)>1e-6)step(w);
+ {const D=pos(N.GATE[W.st.b][1]);raw=Math.hypot(D.x-x,D.y-y)}const i=match(x,y,a,t),w={e:nd[i].e,d:nd[i].d};if(G.mode!=="on"){G.mode="on";begin(w)}else if(!last||last.e!==w.e||Math.abs(last.d-w.d)>1e-6)step(w);if(!done&&W.R.L-sT<.15&&raw<55)there(w);
  pace.push([t,trav]);while(pace.length>2&&t-pace[0][0]>15*6e4)pace.shift();const h=(t-pace[0][0])/36e5,k=trav-pace[0][1];if(h>.1&&k>.25)W.st.p=Math.max(1.2,Math.min(6.5,k/h));ui()}
 G.feed=feed;G.reset=reset;G.match=match;G.nodes=nd;G.state=()=>({sT,back,trav,acc,mode:G.mode,last,toast});
 // ---- what to do next, on screen and out loud
@@ -55,7 +57,7 @@ function ui(){if(!G.on)return;const el=$("nav"),A=$("narr"),st=W.st;let big="",s
  if(!G.mode){big="Finding you";sub="Stand in the open for a moment, away from tall trees";ic="wait"}
  else if(G.mode==="rough"){big="Your phone is sharing a rough location";sub="Accurate to "+(acc<1000?Math.round(acc)+" m":(acc/1000).toFixed(1)+" km")+". In Settings, open Privacy & Security, Location Services, Safari Websites, and turn on Precise Location.";ic="wait"}
  else if(G.mode==="away"){const n=N.GATE[away.g][0],c=away.b*180/Math.PI;big="You're "+km(away.d)+" from the park";sub="Nearest gate: "+n+", "+WORD[Math.round(((c%360)+360)%360/45)%8]+" of you";rot=G.hdg===null?c:ang(c-G.hdg)}
- else{const T=N.turns(),[d,txt,act]=T[0],left=W.R.L-st.s;if(left<.06||done){if(!done){done=true;speak("You've arrived at "+gate()+". You walked "+sayKm(trav)+".",1)}big="You've arrived";sub=N.GATE[st.b][0];ic="end"}
+ else{const T=N.turns(),[d,txt,act]=T[0],left=W.R.L-Math.max(st.s,sT);if(left<.06||done){if(!done){done=true;speak("You've arrived at "+gate()+". You walked "+sayKm(trav)+".",1)}big="You've arrived";sub=N.GATE[st.b][0];ic="end"}
   else{const c=bearing(),r=G.hdg===null?null:ang(c-G.hdg),wrong=r!==null&&Math.abs(r)>125;rot=r===null?{left:-90,right:90,kleft:-40,kright:40,uturn:180}[act]&&d<.06?{left:-90,right:90,kleft:-40,kright:40,uturn:180}[act]:0:r;
    const m=txt.match(/^(At [^,]+), (.*)$/),what=m?m[2][0].toUpperCase()+m[2].slice(1):txt;
    if(act==="uturn"&&d<.03){big="Turn around";sub="The shortest way to "+gate()+" is behind you"}else if(wrong&&d>.03){big="Turn around";sub="Your route goes the other way"}else if(act==="end"){big=d>.14?"Keep going":"Almost there";sub=N.GATE[st.b][0]+" in "+km(d)}else if(d<.03){big=what;sub=m?m[1]:""}else{big=what+" in "+km(d);sub=m?m[1]:""}
@@ -81,7 +83,7 @@ async function start(){if(!("geolocation"in navigator)){$("gs").hidden=false;$("
  G.on=true;G.mode=null;reset();trav=0;pace=[];said.clear();sT=W.st.s;document.body.classList.add("gps");$("gpsb").textContent="Stop";$("gpsb").setAttribute("aria-pressed",true);$("gs").hidden=false;try{speechSynthesis.speak(new SpeechSynthesisUtterance(" "))}catch{}
  try{if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){if(await DeviceOrientationEvent.requestPermission()==="granted")addEventListener("deviceorientation",orient)}else{addEventListener("deviceorientationabsolute",orient);addEventListener("deviceorientation",orient)}}catch{}
  wid=navigator.geolocation.watchPosition(ok,no,{enableHighAccuracy:true,maximumAge:1000,timeout:27000});awake();ui()}
-function stop(){G.on=false;G.mode=null;if(wid!==null)navigator.geolocation.clearWatch(wid);wid=null;removeEventListener("deviceorientation",orient);removeEventListener("deviceorientationabsolute",orient);G.hdg=null;try{speechSynthesis.cancel()}catch{}lock?.release?.();lock=null;document.body.classList.remove("gps");$("gpsb").textContent="Start";$("gpsb").setAttribute("aria-pressed",false);$("nav").hidden=true;$("gs").hidden=true;N.opts();N.dirs();N.show();W.need?.()}
+function stop(){G.on=false;G.mode=null;if(wid!==null)navigator.geolocation.clearWatch(wid);wid=null;removeEventListener("deviceorientation",orient);removeEventListener("deviceorientationabsolute",orient);G.hdg=null;try{speechSynthesis.cancel()}catch{}lock?.release?.();lock=null;document.body.classList.remove("gps");$("gpsb").textContent="Start walking";$("gpsb").setAttribute("aria-pressed",false);$("nav").hidden=true;$("gs").hidden=true;N.opts();N.dirs();N.show();W.need?.()}
 $("gpsb").onclick=()=>G.on?stop():start();
 const vb=()=>{$("vox").setAttribute("aria-label",voice?"Voice on, tap to mute":"Voice off, tap to turn on");$("vox").setAttribute("aria-pressed",voice)};vb();$("vox").onclick=()=>{voice=!voice;try{localStorage.setItem("entoto-voice",voice?"1":"0")}catch{}if(!voice)speechSynthesis?.cancel();vb();if(voice)speak("Voice is on.",1)};
 // choosing another finish while GPS runs keeps your real position

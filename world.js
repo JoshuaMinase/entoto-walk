@@ -71,7 +71,7 @@ vec3 ground(){vec2 p=vP.xz;vec3 N=normalize(vNw);float ds=distance(cameraPositio
  float hs=dot(N,normalize(vec3(-.55,.62,-.55))),rl=clamp(.5+(hs-.62)*2.3,.12,1.45);float air=smoothstep(700.,2600.,ds);if(mapS>.5&&ds>1500.)wg*=.55;c=mix(c,c*mix(vec3(.62,.72,.95),vec3(1.55,1.42,1.12),clamp(rl,0.,1.))*(.62+.95*rl),air);
  if(mapS>.001){float al=vP.y;vec3 f=mix(vec3(.085,.200,.075),vec3(.190,.300,.095),smoothstep(-40.,320.,al)),g2=vec3(.42,.42,.16);vec3 k=mix(f*(.92+.16*n2.g),g2,wg*(1.-vM.z));k=mix(k,vec3(.50,.33,.20),wr);k=mix(k,vec3(.20,.27,.11),vM.z*.8);
   // grey: plain paper, a breath of green where the forest is
-  if(pal>.5){vec3 g0=mix(vec3(.46,.50,.54),vec3(.58,.62,.65),smoothstep(-40.,320.,al));k=mix(mix(g0,vec3(.36,.52,.38),.40),vec3(.60,.65,.60),wg*(1.-vM.z));k=mix(k,vec3(.55,.56,.56),wr);k=mix(k,g0,vM.z*.85);}
+  if(pal>.5){vec3 g0=mix(vec3(.55,.56,.64),vec3(.66,.67,.75),smoothstep(-40.,320.,al));k=mix(mix(g0,vec3(.42,.64,.45),.46),vec3(.66,.68,.74),wg*(1.-vM.z));k=mix(k,vec3(.64,.65,.71),wr);k=mix(k,g0,vM.z*.85);}
   float ci=ds>2600.?50.:ds>900.?20.:10.,q=al/ci,w=fwidth(q);float ln=1.-smoothstep(w*.7,w*1.5,abs(fract(q+.5)-.5));k=mix(k,k*.72,ln*mix(.55,.30,pal)*(1.-smoothstep(.25,.6,w)));c=mix(c,k*mix(.42+.66*rl,.62+.42*rl,pal),mapS);}
  return c;}
 `;

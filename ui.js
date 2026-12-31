@@ -13,7 +13,7 @@ W.sheet=set;
  for(const i of["grab","peek"]){const e=$(i);e.addEventListener("pointerdown",dn);e.addEventListener("pointermove",mo);e.addEventListener("pointerup",up);e.addEventListener("pointercancel",up)}$("grab").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();set(state==="peek"?"half":"peek")}})}
 // parts of the map covered by panels: top, bottom, and the buttons at the side
 W.ins=()=>{const r=$("scene").getBoundingClientRect(),box=e=>{const b=e.getBoundingClientRect();return b.width?b:null},nav=!$("nav").hidden&&box($("nav")),card=!$("card").hidden&&box($("card")),eye=B.dataset.mode==="eye",tour="tour"in B.dataset,k=box($("kinds"));
- const t=nav?nav.bottom+6:eye||tour?64:card?14:k?k.bottom:60,b=card?card.height+6:eye||tour?74:(phone()?Math.min(vis,innerHeight*.56):0)+66,s=$("side").getBoundingClientRect();return{t,b,side:[s.left-r.left-4,s.top-4,s.bottom+4],h:r.height}};
+ const t=nav?nav.bottom+6:eye||tour?64:card?14:$("top").getBoundingClientRect().bottom+2,b=card?card.height+6:eye||tour?74:(phone()?Math.min(vis,innerHeight*.56):0)+66,s=$("side").getBoundingClientRect();return{t,b,side:[s.left-r.left-4,s.top-4,s.bottom+4],h:r.height}};
 const navb=()=>{const n=$("nav");if(!n.hidden)B.style.setProperty("--navb",Math.round(n.getBoundingClientRect().bottom+10)+"px")};
 new ResizeObserver(()=>{navb();W.framed?.()}).observe($("nav"));new ResizeObserver(()=>{if(!sh.classList.contains("drag"))set(state)}).observe($("peek"));addEventListener("resize",()=>set(state));
 new MutationObserver(()=>{navb();W.framed?.()}).observe($("nav"),{attributes:true,attributeFilter:["hidden"]});
@@ -27,6 +27,8 @@ const q=$("q"),hits=$("hits"),find=()=>{const t=q.value.trim().toLowerCase();$("
  hits.innerHTML=L.length?L.map(({p,d})=>`<li><button type="button" data-i="${all.findIndex(a=>a.p===p)}"><span>${p.n}<small>${KN[p.k]||""}</small></span><b>${d<.03?"Here":W.km(d)}</b></button></li>`).join(""):`<li><p>No place called “${t.replace(/[<&]/g,"")}” in the park.</p></li>`};
 q.addEventListener("input",find);q.addEventListener("focus",()=>{set("peek");find()});q.addEventListener("blur",()=>setTimeout(()=>{if(!q.value)find()},180));q.addEventListener("keydown",e=>{if(e.key==="Enter")hits.querySelector("button")?.click();if(e.key==="Escape"){q.value="";q.blur();find()}});$("qx").onclick=()=>{q.value="";q.blur();find()};
 hits.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")e.preventDefault()});hits.onclick=e=>{const b=e.target.closest("button");if(!b)return;const p=all[b.dataset.i].p;q.value="";q.blur();hits.hidden=true;$("kinds").hidden=false;$("qx").hidden=true;W.open?.(p)};
+// ---- the place's own picture on its card
+W.onOpen=p=>{const q=$("cpic"),has=p.id&&W.PL.includes(p);q.hidden=!has;if(has)q.src="cuts/"+p.id+".webp"};
 // ---- go to any place
 $("go").onclick=()=>{const p=W.opened?.();if(!p)return;const ok=N.goTo(p);$("shut").click();$("near").click();if(ok===0)return;set("peek")};
 set("peek");
